@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>的中記録</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#12161d">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="的中記録">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#12161d;
+    --indigo:#212a3a;
+    --indigo-2:#2c3a4c;
+    --indigo-3:#374862;
+    --washi:#eee6d3;
+    --washi-dim:#c9bfa6;
+    --vermillion:#c1402c;
+    --vermillion-dim:#8f3324;
+    --bamboo:#8a9a68;
+    --line:rgba(238,230,211,0.12);
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--ink);
+    color:var(--washi);
+    font-family:'Zen Kaku Gothic New', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .app{
+    max-width:640px;
+    margin:0 auto;
+    padding:28px 20px 60px;
+  }
+  header{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    margin-bottom:22px;
+  }
+  .eyebrow{
+    font-size:12px;
+    letter-spacing:0.28em;
+    color:var(--washi-dim);
+    text-transform:uppercase;
+  }
+  h1{
+    font-family:'Shippori Mincho', serif;
+    font-weight:700;
+    font-size:28px;
+    margin:0;
+    letter-spacing:0.04em;
+  }
+  .team-name-row{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-top:2px;
+  }
+  .team-name-row input{
+    background:transparent;
+    border:none;
+    border-bottom:1px solid var(--line);
+    color:var(--washi);
+    font-family:'Zen Kaku Gothic New', sans-serif;
+    font-size:14px;
+    padding:4px 2px;
+    width:220px;
+  }
+  .team-name-row input:focus-visible{
+    outline:none;
+    border-bottom-color:var(--vermillion);
+  }
+  .team-name-row .hint{
+    font-size:11px;
+    color:var(--washi-dim);
+  }
+
+  /* ---- Hero gauge ---- */
+  .hero{
+    display:flex;
+    align-items:center;
+    gap:22px;
+    background:var(--indigo);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:20px;
+    margin-bottom:22px;
+  }
+  .gauge-wrap{ flex:0 0 128px; width:128px; height:128px; position:relative; }
+  .gauge-wrap svg{ width:100%; height:100%; }
+  .hero-stats{ flex:1; min-width:0; }
+  .hero-rate{
+    font-family:'Shippori Mincho', serif;
+    font-size:38px;
+    font-weight:700;
+    line-height:1;
+    color:var(--washi);
+  }
+  .hero-rate span{ font-size:18px; font-weight:500; color:var(--washi-dim); margin-left:4px; }
+  .hero-sub{
+    margin-top:8px;
+    font-size:13px;
+    color:var(--washi-dim);
+    display:flex;
+    gap:14px;
+    flex-wrap:wrap;
+  }
+  .hero-sub b{ color:var(--washi); font-weight:700; }
+
+  /* ---- Tabs ---- */
+  .tabs{
+    display:flex;
+    gap:4px;
+    border-bottom:1px solid var(--line);
+    margin-bottom:20px;
+  }
+  .tab-btn{
+    background:none;
+    border:none;
+    color:var(--washi-dim);
+    font-family:'Zen Kaku Gothic New', sans-serif;
+    font-size:14px;
+    font-weight:700;
+    padding:10px 14px;
+    cursor:pointer;
+    border-bottom:2px solid transparent;
+    transition:color .15s ease, border-color .15s ease;
+  }
+  .tab-btn.active{ color:var(--washi); border-bottom-color:var(--vermillion); }
+  .tab-btn:hover{ color:var(--washi); }
+  .tab-btn:focus-visible{ outline:1px solid var(--vermillion); outline-offset:2px; }
+
+  .panel{ display:none; }
+  .panel.active{ display:block; }
+
+  .card{
+    background:var(--indigo);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:18px;
+    margin-bottom:14px;
+  }
+
+  label.field{
+    display:flex;
+    flex-direction:column;
+    gap:5px;
+    font-size:12px;
+    color:var(--washi-dim);
+  }
+  .field-row{
+    display:flex;
+    gap:14px;
+    flex-wrap:wrap;
+    margin-bottom:14px;
+  }
+  .field-row > label.field{ flex:1; min-width:140px; }
+  input[type=text], input[type=date], input[type=number], select{
+    background:var(--indigo-2);
+    border:1px solid var(--line);
+    color:var(--washi);
+    border-radius:8px;
+    padding:9px 10px;
+    font-family:'Zen Kaku Gothic New', sans-serif;
+    font-size:14px;
+  }
+  input:focus-visible, select:focus-visible{
+    outline:none;
+    border-color:var(--vermillion);
+  }
+
+  .sets-list{ display:flex; flex-direction:column; gap:12px; margin-bottom:14px; }
+  .set-card{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    background:var(--indigo-2);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:12px;
+  }
+  .set-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .set-head .set-label{
+    font-family:'Shippori Mincho', serif;
+    font-size:14px;
+    font-weight:700;
+    color:var(--washi);
+  }
+  .set-progress{
+    font-size:12px;
+    color:var(--washi-dim);
+  }
+  .set-remove{
+    background:none;
+    border:none;
+    color:var(--washi-dim);
+    font-size:18px;
+    cursor:pointer;
+    line-height:1;
+    padding:4px;
+  }
+  .set-remove:hover{ color:var(--vermillion); }
+  .set-body{
+    display:flex;
+    gap:16px;
+    align-items:center;
+    flex-wrap:wrap;
+  }
+  .mato-click-wrap{ flex:0 0 auto; width:120px; height:120px; }
+  .mato-svg{ width:100%; height:100%; cursor:crosshair; touch-action:manipulation; }
+  .mato-hint{
+    flex:1;
+    min-width:130px;
+    font-size:12px;
+    color:var(--washi-dim);
+    line-height:1.6;
+  }
+  .set-results{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:10px;
+  }
+  .result-chips{ display:flex; flex-wrap:wrap; gap:6px; }
+  .result-chip{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:22px; height:22px;
+    border-radius:5px;
+    font-size:13px;
+    font-weight:700;
+    font-family:'Shippori Mincho', serif;
+  }
+  .result-chip.hit{ color:var(--vermillion); border:1.5px solid var(--vermillion); }
+  .result-chip.miss{ color:var(--washi-dim); border:1.5px solid var(--washi-dim); }
+  .undo-btn{
+    font-size:11px;
+    padding:5px 9px;
+    border-radius:6px;
+    border:1px solid var(--line);
+    background:transparent;
+    color:var(--washi-dim);
+    cursor:pointer;
+  }
+  .undo-btn:hover{ color:var(--washi); border-color:var(--washi-dim); }
+  .undo-btn:disabled{ opacity:0.4; cursor:default; }
+
+  .empty-sets{
+    font-size:13px;
+    color:var(--washi-dim);
+    padding:10px 2px;
+  }
+
+  .btn{
+    font-family:'Zen Kaku Gothic New', sans-serif;
+    font-weight:700;
+    font-size:14px;
+    border-radius:8px;
+    padding:10px 16px;
+    border:1px solid var(--line);
+    background:var(--indigo-2);
+    color:var(--washi);
+    cursor:pointer;
+    transition:border-color .12s ease, background .12s ease;
+  }
+  .btn:hover{ border-color:var(--washi-dim); }
+  .btn:focus-visible{ outline:none; border-color:var(--vermillion); }
+  .btn-primary{
+    background:var(--vermillion);
+    border-color:var(--vermillion);
+  }
+  .btn-primary:hover{ background:var(--vermillion-dim); border-color:var(--vermillion-dim); }
+  .actions-row{ display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  .save-msg{ font-size:12px; color:var(--bamboo); opacity:0; transition:opacity .3s ease; }
+  .save-msg.show{ opacity:1; }
+  .error-msg{ font-size:12px; color:var(--vermillion); margin-bottom:10px; min-height:14px; }
+
+  .shared-note{
+    font-size:11px;
+    color:var(--washi-dim);
+    margin:-4px 0 16px;
+  }
+
+  /* history */
+  .history-item{
+    display:flex;
+    align-items:flex-start;
+    gap:14px;
+    padding:14px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .history-item:last-child{ border-bottom:none; }
+  .hi-mato-wrap{ flex:0 0 84px; width:84px; height:84px; }
+  .mato-svg-static{ width:100%; height:100%; }
+  .hi-body{ flex:1; min-width:0; }
+  .hi-top-row{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+  .hi-date{ font-size:12px; color:var(--washi-dim); padding-top:2px; }
+  .hi-sets{ margin-top:8px; display:flex; flex-direction:column; gap:4px; }
+  .hi-set-line{ font-size:12px; color:var(--washi-dim); display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .hi-set-line .set-label-mini{ font-family:'Shippori Mincho', serif; color:var(--washi); width:34px; flex:0 0 auto; }
+  .mini-chip{ display:inline-flex; align-items:center; justify-content:center; width:16px; height:16px; border-radius:4px; font-size:10px; font-weight:700; font-family:'Shippori Mincho', serif; margin-right:2px; }
+  .mini-chip.hit{ color:var(--vermillion); border:1.2px solid var(--vermillion); }
+  .mini-chip.miss{ color:var(--washi-dim); border:1.2px solid var(--washi-dim); }
+  .hi-right{ text-align:right; flex:0 0 auto; }
+  .hi-rate{ font-family:'Shippori Mincho', serif; font-size:20px; font-weight:700; }
+  .hi-frac{ font-size:11px; color:var(--washi-dim); }
+
+  .empty-state{
+    text-align:center;
+    padding:30px 10px;
+    color:var(--washi-dim);
+    font-size:13px;
+  }
+
+  /* trend */
+  .trend-summary{
+    display:flex;
+    gap:20px;
+    align-items:center;
+    flex-wrap:wrap;
+    margin-bottom:18px;
+  }
+  .trend-mato-wrap{ flex:0 0 140px; width:140px; height:140px; }
+  .trend-stats{ flex:1; min-width:150px; }
+  .trend-rate{ font-family:'Shippori Mincho', serif; font-size:30px; font-weight:700; }
+  .trend-rate span{ font-size:15px; font-weight:500; color:var(--washi-dim); margin-left:3px; }
+  .trend-frac{ font-size:12px; color:var(--washi-dim); margin-top:4px; }
+  .trend-chart-wrap{ margin-bottom:18px; }
+  .trend-chart-svg{ width:100%; height:150px; display:block; }
+  .dir-bars{ display:flex; flex-direction:column; gap:8px; margin-bottom:18px; }
+  .dir-bar-row{ display:flex; align-items:center; gap:10px; }
+  .dir-label{ width:78px; flex:0 0 auto; font-size:12px; color:var(--washi-dim); }
+  .dir-bar-track{ flex:1; height:8px; border-radius:4px; background:var(--indigo-2); overflow:hidden; }
+  .dir-bar-fill{ height:100%; background:var(--vermillion); border-radius:4px; }
+  .dir-count{ width:28px; flex:0 0 auto; text-align:right; font-size:12px; color:var(--washi-dim); }
+  .suggestion-box{
+    background:var(--indigo-2);
+    border-left:3px solid var(--vermillion);
+    border-radius:6px;
+    padding:14px 16px;
+    font-size:13px;
+    line-height:1.8;
+  }
+  .suggestion-box .suggestion-title{
+    font-family:'Shippori Mincho', serif;
+    font-weight:700;
+    font-size:14px;
+    color:var(--washi);
+    margin-bottom:6px;
+  }
+  .suggestion-note{
+    font-size:11px;
+    color:var(--washi-dim);
+    margin-top:10px;
+  }
+  .suggestion-list{
+    margin:0;
+    padding-left:18px;
+  }
+  .suggestion-list li{ margin-bottom:8px; }
+  .suggestion-list li:last-child{ margin-bottom:0; }
+  .suggestion-sub-title{
+    font-family:'Shippori Mincho', serif;
+    font-weight:700;
+    font-size:12px;
+    color:var(--washi);
+    margin-top:14px;
+    margin-bottom:6px;
+  }
+  .suggestion-list-mini{
+    margin:0;
+    padding-left:18px;
+    font-size:12px;
+    color:var(--washi-dim);
+  }
+  .suggestion-list-mini li{ margin-bottom:6px; }
+  .suggestion-list-mini li:last-child{ margin-bottom:0; }
+
+  @media (max-width:420px){
+    .hero{ flex-direction:column; align-items:flex-start; }
+    .gauge-wrap{ align-self:center; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="eyebrow">弓道 &nbsp;&middot;&nbsp; My Tracker</div>
+    <h1>的中記録</h1>
+    <div class="team-name-row">
+      <input id="team-name-input" type="text" placeholder="ノートの名前(任意)" maxlength="40">
+      <span class="hint">タップで編集</span>
+    </div>
+  </header>
+
+  <div class="hero">
+    <div class="gauge-wrap">
+      <svg id="hero-mato" viewBox="0 0 240 240"></svg>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-rate" id="hero-rate">0<span>%</span></div>
+      <div class="hero-sub">
+        <span>総矢数 <b id="hero-total">0</b></span>
+        <span>中り <b id="hero-hits">0</b></span>
+        <span>練習回数 <b id="hero-people">0</b></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="record">記録する</button>
+    <button class="tab-btn" data-tab="history">履歴</button>
+    <button class="tab-btn" data-tab="trend">傾向分析</button>
+  </div>
+
+  <!-- RECORD PANEL -->
+  <section class="panel active" id="panel-record">
+    <div class="card">
+      <div class="field-row">
+        <label class="field">日付
+          <input id="input-date" type="date">
+        </label>
+        <label class="field" style="max-width:110px;">1立の矢数
+          <input id="input-arrows" type="number" min="1" max="12" value="4">
+        </label>
+      </div>
+
+      <div id="sets-container" class="sets-list"></div>
+      <button class="btn" id="btn-add-set" type="button">+ 立を追加</button>
+
+      <div style="margin-top:16px;">
+        <div class="error-msg" id="record-error"></div>
+        <div class="actions-row">
+          <button class="btn btn-primary" id="btn-save-session" type="button">記録を保存</button>
+          <span class="save-msg" id="save-msg">保存しました</span>
+        </div>
+      </div>
+    </div>
+    <div class="shared-note">※ この記録はあなただけのデータとして保存されます。</div>
+  </section>
+
+  <!-- HISTORY PANEL -->
+  <section class="panel" id="panel-history">
+    <div class="card" id="history-list"></div>
+  </section>
+
+  <!-- TREND PANEL -->
+  <section class="panel" id="panel-trend">
+    <div class="card">
+      <div class="field-row">
+        <label class="field" style="max-width:160px;">期間
+          <select id="trend-period">
+            <option value="7">直近7日</option>
+            <option value="30">直近30日</option>
+            <option value="all">全期間</option>
+            <option value="single">日付を指定</option>
+          </select>
+        </label>
+        <label class="field" id="trend-date-field" style="max-width:220px; display:none;">対象日
+          <select id="trend-date"></select>
+        </label>
+      </div>
+      <div id="trend-chart-wrap" class="trend-chart-wrap"></div>
+      <div id="trend-body"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+  const STORAGE_KEY = 'kyudo-data';
+  let data = { teamName:'', sessions:[] };
+  let draftSets = [];
+  let activeTab = 'record';
+
+  const $ = (sel, root) => (root||document).querySelector(sel);
+  const $$ = (sel, root) => Array.from((root||document).querySelectorAll(sel));
+
+  function todayStr(){
+    const d = new Date();
+    const pad = n => String(n).padStart(2,'0');
+    return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  }
+
+  // ---------- STORAGE ----------
+  // Prefers the host-provided window.storage bridge (used when embedded as a Claude artifact),
+  // and falls back to localStorage so the file also works when opened directly in a browser.
+  async function storageGetValue(key){
+    if(window.storage && typeof window.storage.get === 'function'){
+      try{
+        const res = await window.storage.get(key, false);
+        if(res && res.value) return res.value;
+        return null;
+      }catch(e){ /* fall through to localStorage */ }
+    }
+    try{ return localStorage.getItem(key); }catch(e){ return null; }
+  }
+
+  async function storageSetValue(key, value){
+    if(window.storage && typeof window.storage.set === 'function'){
+      try{
+        await window.storage.set(key, value, false);
+        return;
+      }catch(e){ /* fall through to localStorage */ }
+    }
+    try{ localStorage.setItem(key, value); }catch(e){ console.error('保存に失敗しました', e); }
+  }
+
+  async function loadData(){
+    try{
+      const raw = await storageGetValue(STORAGE_KEY);
+      if(raw){
+        const parsed = JSON.parse(raw);
+        data.teamName = parsed.teamName || '';
+        data.sessions = Array.isArray(parsed.sessions) ? parsed.sessions : [];
+      }
+    }catch(e){
+      data = { teamName:'', sessions:[] };
+    }
+  }
+
+  async function saveData(){
+    await storageSetValue(STORAGE_KEY, JSON.stringify(data));
+  }
+
+  function sessionTotals(s){
+    let hits=0, total=0;
+    (s.sets||[]).forEach(set=>{
+      total += set.length;
+      hits += set.filter(a => a.hit).length;
+    });
+    return {hits, total};
+  }
+
+  // ---------- MATO (target) RENDERING ----------
+  // Accurate 霞的 proportions (36cm target): 中白3.6 / 一の黒3.6 / 二の白3.0 / 二の黒1.5 / 三の白3.0 / 外黒3.3 (cm)
+  // scaled so total radius = 100
+  function matoMarkup(){
+    const ink = '#20242c';
+    const paper = '#f3ecd9';
+    return `
+      <circle cx="120" cy="120" r="100" fill="${ink}"/>
+      <circle cx="120" cy="120" r="81.7" fill="${paper}"/>
+      <circle cx="120" cy="120" r="65" fill="${ink}"/>
+      <circle cx="120" cy="120" r="56.7" fill="${paper}"/>
+      <circle cx="120" cy="120" r="40" fill="${ink}"/>
+      <circle cx="120" cy="120" r="20" fill="${paper}"/>
+    `;
+  }
+
+  function markMarkup(x, y, hit, label){
+    const color = hit ? '#c1402c' : '#20242c';
+    return `<g>
+      <circle cx="${x}" cy="${y}" r="13" fill="#f3ecd9" opacity="0.94" stroke="${color}" stroke-width="1.5"/>
+      <text x="${x}" y="${y+1}" font-size="13" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="${color}" font-family="'Zen Kaku Gothic New', sans-serif">${label}</text>
+    </g>`;
+  }
+
+  // ---------- HERO ----------
+  function renderHero(){
+    let hits=0, total=0;
+    data.sessions.forEach(s=>{
+      const t = sessionTotals(s);
+      hits += t.hits; total += t.total;
+    });
+    const pct = total>0 ? Math.round((hits/total)*100) : 0;
+    $('#hero-rate').innerHTML = `${pct}<span>%</span>`;
+    $('#hero-total').textContent = total;
+    $('#hero-hits').textContent = hits;
+    $('#hero-people').textContent = data.sessions.length;
+  }
+
+  // ---------- TABS ----------
+  function renderTabs(){
+    $$('.tab-btn').forEach(btn=>{
+      btn.classList.toggle('active', btn.dataset.tab === activeTab);
+    });
+    $$('.panel').forEach(p=>p.classList.remove('active'));
+    $(`#panel-${activeTab}`).classList.add('active');
+    if(activeTab === 'history') renderHistory();
+    if(activeTab === 'trend') renderTrend();
+  }
+
+  // ---------- RECORD ----------
+  function renderSets(){
+    const container = $('#sets-container');
+    if(draftSets.length === 0){
+      container.innerHTML = `<div class="empty-sets">「+ 立を追加」で記録を始めてください</div>`;
+      return;
+    }
+    container.innerHTML = draftSets.map((ds, si) => {
+      const marksSvg = ds.marks.map((m, mi) => markMarkup(m.x, m.y, m.hit, mi+1)).join('');
+      const chips = ds.marks.map(m => `<span class="result-chip ${m.hit?'hit':'miss'}">${m.hit?'○':'✕'}</span>`).join('');
+      const done = ds.marks.length >= ds.arrows;
+      return `<div class="set-card">
+        <div class="set-head">
+          <span class="set-label">立${si+1}</span>
+          <span class="set-progress">${ds.marks.length} / ${ds.arrows}本</span>
+          <button type="button" class="set-remove" data-remove-set="${si}" aria-label="立${si+1}を削除">×</button>
+        </div>
+        <div class="set-body">
+          <div class="mato-click-wrap">
+            <svg class="mato-svg" data-set="${si}" viewBox="0 0 240 240">${matoMarkup()}${marksSvg}</svg>
+          </div>
+          <div class="mato-hint">${done ? 'すべての矢を記録しました。' : '的をタップして矢の位置を記録してください。'}</div>
+        </div>
+        <div class="set-results">
+          <div class="result-chips">${chips}</div>
+          <button type="button" class="undo-btn" data-undo-set="${si}" ${ds.marks.length===0?'disabled':''}>1本取り消す</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function escapeHtml(str){
+    return String(str).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  }
+
+  function setupRecordEvents(){
+    $('#btn-add-set').addEventListener('click', ()=>{
+      const n = Math.max(1, Math.min(12, parseInt($('#input-arrows').value,10) || 4));
+      draftSets.push({ arrows:n, marks:[] });
+      renderSets();
+    });
+
+    $('#sets-container').addEventListener('click', (e)=>{
+      const svg = e.target.closest('svg.mato-svg');
+      if(svg){
+        const si = parseInt(svg.dataset.set,10);
+        const ds = draftSets[si];
+        if(!ds || ds.marks.length >= ds.arrows) return;
+        const rect = svg.getBoundingClientRect();
+        const x = Math.max(0, Math.min(240, (e.clientX - rect.left) / rect.width * 240));
+        const y = Math.max(0, Math.min(240, (e.clientY - rect.top) / rect.height * 240));
+        const hit = Math.hypot(x-120, y-120) <= 100;
+        ds.marks.push({x, y, hit});
+        renderSets();
+        return;
+      }
+      const undo = e.target.closest('[data-undo-set]');
+      if(undo){
+        const si = parseInt(undo.dataset.undoSet,10);
+        draftSets[si].marks.pop();
+        renderSets();
+        return;
+      }
+      const rm = e.target.closest('[data-remove-set]');
+      if(rm){
+        draftSets.splice(parseInt(rm.dataset.removeSet,10), 1);
+        renderSets();
+      }
+    });
+
+    $('#btn-save-session').addEventListener('click', async ()=>{
+      const errEl = $('#record-error');
+      errEl.textContent = '';
+      const date = $('#input-date').value || todayStr();
+      if(draftSets.length === 0){ errEl.textContent = '立を1つ以上追加してください。'; return; }
+      if(draftSets.every(ds => ds.marks.length === 0)){ errEl.textContent = '的をタップして矢を記録してください。'; return; }
+
+      const session = {
+        id: Date.now() + '-' + Math.random().toString(36).slice(2,7),
+        date,
+        sets: draftSets.map(ds => ds.marks.map(m => ({
+          x: +(m.x/240).toFixed(4),
+          y: +(m.y/240).toFixed(4),
+          hit: m.hit
+        })))
+      };
+      data.sessions.push(session);
+      await saveData();
+
+      draftSets = [];
+      renderSets();
+      renderHero();
+
+      const msg = $('#save-msg');
+      msg.classList.add('show');
+      setTimeout(()=>msg.classList.remove('show'), 1800);
+    });
+  }
+
+  // ---------- HISTORY ----------
+  function renderHistory(){
+    const list = $('#history-list');
+    const sessions = data.sessions.slice()
+      .sort((a,b) => (b.date.localeCompare(a.date)) || (b.id.localeCompare(a.id)));
+
+    if(sessions.length === 0){
+      list.innerHTML = `<div class="empty-state">まだ記録がありません。「記録する」タブから追加してください。</div>`;
+      return;
+    }
+
+    list.innerHTML = sessions.map(s => {
+      const t = sessionTotals(s);
+      const pct = t.total>0 ? Math.round((t.hits/t.total)*100) : 0;
+      const allMarksSvg = (s.sets||[]).map(set => set.map((a, ai) => markMarkup(a.x*240, a.y*240, a.hit, ai+1)).join('')).join('');
+      const setsHtml = (s.sets||[]).map((set, i) => {
+        const chips = set.map(a => `<span class="mini-chip ${a.hit?'hit':'miss'}">${a.hit?'○':'✕'}</span>`).join('');
+        return `<div class="hi-set-line"><span class="set-label-mini">立${i+1}</span>${chips}</div>`;
+      }).join('');
+      return `<div class="history-item">
+        <div class="hi-mato-wrap">
+          <svg class="mato-svg-static" viewBox="0 0 240 240">${matoMarkup()}${allMarksSvg}</svg>
+        </div>
+        <div class="hi-body">
+          <div class="hi-top-row">
+            <div class="hi-date">${escapeHtml(s.date)}</div>
+            <div class="hi-right">
+              <div class="hi-rate">${pct}%</div>
+              <div class="hi-frac">${t.hits}/${t.total}</div>
+            </div>
+          </div>
+          <div class="hi-sets">${setsHtml}</div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // ---------- TREND ----------
+  let trendDate = null;
+  let trendPeriod = '7';
+
+  function allDates(){
+    const dates = new Set();
+    data.sessions.forEach(s => dates.add(s.date));
+    return Array.from(dates).sort((a,b)=>b.localeCompare(a));
+  }
+
+  function missDirection(x, y){
+    const dx = x - 120, dy = y - 120;
+    if(Math.abs(dx) >= Math.abs(dy)){
+      return dx >= 0 ? 'right' : 'left';
+    }
+    return dy >= 0 ? 'down' : 'up';
+  }
+
+  const DIR_LABELS = { up:'上', down:'下', left:'左(弓手側)', right:'右(馬手側)' };
+
+  // Short one-line summary, used for secondary (non-primary) tendencies.
+  const DIR_SHORT = {
+    up: '矢が的の上に外れる傾向があります。一般的には、弓を押しすぎていること、または口割りの位置が高いことなどが挙げられます。',
+    down: '矢が的の下に外れる傾向があります。一般的には、離れで弓手が下がってしまうこと、押しの力が足りないこと、口割りが低いことなどが挙げられます。',
+    left: '矢が的の左(弓手側)に外れる傾向があります。一般的には、弓手が外側に流れてしまうこと、弓返りが強すぎることなどが挙げられます。',
+    right: '矢が的の右(馬手側)に外れる傾向があります。一般的には、馬手が弦を引き戻してしまうこと(つかみ離れ)、会が短くなっていることなどが挙げられます。'
+  };
+
+  // Detailed candidate causes, used for the primary (most frequent) miss direction.
+  const DIR_CAUSES = {
+    up: [
+      { title:'押し手の押し過ぎ(上押し過多)', detail:'弓手を的方向へ強く押し込みすぎると、矢筋が上向きになり矢が高く飛びやすくなります。会での押しの角度・力加減を再確認しましょう。' },
+      { title:'口割りが高い', detail:'矢を番える位置(口割り)がいつもより高いと、そのぶん矢が上に飛びやすくなります。頬付け・口割りの位置を毎回そろえることが大切です。' },
+      { title:'妻手の緩み・早気ぎみの離れ', detail:'会の途中で妻手の張りが緩んで早く離れると、力が均等に伝わらず矢が上に散ることがあります。' },
+      { title:'物見(顔向け)の角度のズレ', detail:'物見が浅い・深いと、狙いの高さの感覚がずれて見えることがあります。物見を毎回同じ角度にそろえましょう。' },
+      { title:'胴造り・弓構えでの縦線の乱れ', detail:'弓の上端が前に出ていたり、体が反り気味だったりすると矢が高く出やすくなります。姿勢を確認しましょう。' }
+    ],
+    down: [
+      { title:'離れで弓手が下がる(下がり離れ)', detail:'離れの瞬間に弓手が下方向へ動くと、矢が的の下に飛びやすくなります。離れた後も押しの方向を保つ意識を持ちましょう。' },
+      { title:'押しの力不足', detail:'弓手の押しが弱いと矢に勢いが伝わらず、失速して的の下に落ちやすくなります。' },
+      { title:'口割りが低い', detail:'矢を番える位置が低いと、そのぶん矢が下向きに飛びやすくなります。口割りの位置を毎回そろえましょう。' },
+      { title:'胴造りの前傾', detail:'体がわずかに前へ傾いていると、矢所も下がりやすくなります。足踏み・胴造りの姿勢を確認しましょう。' },
+      { title:'手の内の緩み', detail:'会から離れにかけて手の内が緩むと弓の力が逃げ、矢が失速して下に落ちることがあります。' }
+    ],
+    left: [
+      { title:'弓手の流れ(離れで外側に開く)', detail:'離れの瞬間に弓手が的の外側へ流れると、矢は左に飛びやすくなります。離れの方向を的に向けたまま保ちましょう。' },
+      { title:'弓返りのしすぎ・制御不足', detail:'弓返りが強すぎたり、途中で無理に止めようとすると弓手が不安定になり、矢所が左右に乱れやすくなります。' },
+      { title:'手の内の握り込み', detail:'弓を強く握りしめると、離れの瞬間に弓手が動きやすくなり、左方向へのブレにつながります。' },
+      { title:'物見の浅さ', detail:'顔が的の方向を十分に向いていないと、無意識に体が的の外側を狙ってしまうことがあります。' },
+      { title:'引き分け(矢束)の乱れ', detail:'引き分けが毎回安定していないと、狙いの基準がずれて左右に散りやすくなります。' }
+    ],
+    right: [
+      { title:'つかみ離れ(妻手で弦を引き戻す)', detail:'離れの瞬間に妻手で弦を引っ張るように離すと、矢は右に飛びやすくなります。指先の力を抜き、自然に開放する意識を持ちましょう。' },
+      { title:'会が短い(早気ぎみ)', detail:'十分な会を持たずに離れると、伸び合いが不足し矢所が右に寄りやすくなります。' },
+      { title:'頬付けの緩み', detail:'妻手側の頬付けが浅い・緩んでいると、離れの方向が安定せず右にぶれることがあります。' },
+      { title:'弽(かけ)の使い方', detail:'弽の親指の角度や離れ際の抜き方が不安定だと、矢のコースが右にずれることがあります。' },
+      { title:'引き分けでの縦線の乱れ', detail:'引き分けで肘や肩の高さがそろわないと、離れで右方向への余分な力が加わりやすくなります。' }
+    ]
+  };
+
+  function renderTrendDateOptions(){
+    const sel = $('#trend-date');
+    const dates = allDates();
+    if(dates.length === 0){
+      sel.innerHTML = '';
+      trendDate = null;
+      return;
+    }
+    if(!trendDate || !dates.includes(trendDate)) trendDate = dates[0];
+    sel.innerHTML = dates.map(d => `<option value="${d}">${d}</option>`).join('');
+    sel.value = trendDate;
+  }
+
+  function daysAgoStr(n){
+    const d = new Date();
+    d.setHours(0,0,0,0);
+    d.setDate(d.getDate() - n);
+    const pad = v => String(v).padStart(2,'0');
+    return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  }
+
+  function sessionsForPeriod(){
+    if(trendPeriod === 'single'){
+      if(!trendDate) return [];
+      return data.sessions.filter(s => s.date === trendDate);
+    }
+    if(trendPeriod === 'all') return data.sessions.slice();
+    const days = parseInt(trendPeriod, 10) || 7;
+    const cutoff = daysAgoStr(days - 1);
+    return data.sessions.filter(s => s.date >= cutoff);
+  }
+
+  function dailyRates(sessions){
+    const map = new Map();
+    sessions.forEach(s => {
+      const t = sessionTotals(s);
+      if(!map.has(s.date)) map.set(s.date, {hits:0, total:0});
+      const e = map.get(s.date);
+      e.hits += t.hits;
+      e.total += t.total;
+    });
+    return Array.from(map.entries())
+      .sort((a,b) => a[0].localeCompare(b[0]))
+      .map(([date, v]) => ({ date, hits:v.hits, total:v.total, pct: v.total>0 ? Math.round(v.hits/v.total*100) : 0 }));
+  }
+
+  function renderTrendChart(rows){
+    const wrap = $('#trend-chart-wrap');
+    if(!rows || rows.length === 0){ wrap.innerHTML = ''; return; }
+    const W = 600, H = 170, padL = 32, padR = 12, padT = 14, padB = 24;
+    const plotW = W - padL - padR, plotH = H - padT - padB;
+    const n = rows.length;
+    const xFor = i => n===1 ? padL + plotW/2 : padL + (plotW * i/(n-1));
+    const yFor = pct => padT + plotH - (plotH * pct/100);
+
+    const gridLines = [0,25,50,75,100].map(v => {
+      const y = yFor(v);
+      return `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W-padR}" y2="${y.toFixed(1)}" stroke="var(--line)" stroke-width="1"/><text x="${padL-6}" y="${(y+3).toFixed(1)}" font-size="9" text-anchor="end" fill="var(--washi-dim)">${v}</text>`;
+    }).join('');
+
+    const points = rows.map((r,i) => ({ x:xFor(i), y:yFor(r.pct), r }));
+    const pathD = points.map((p,i) => `${i===0?'M':'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+
+    const labelStep = Math.max(1, Math.ceil(n/6));
+    const xLabels = points.map((p,i) => {
+      if(i % labelStep !== 0 && i !== n-1) return '';
+      const d = p.r.date.slice(5).replace('-','/');
+      return `<text x="${p.x.toFixed(1)}" y="${H-8}" font-size="9" text-anchor="middle" fill="var(--washi-dim)">${d}</text>`;
+    }).join('');
+
+    const dots = points.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.5" fill="var(--vermillion)"><title>${p.r.date}  ${p.r.pct}%  (${p.r.hits}/${p.r.total})</title></circle>`).join('');
+
+    wrap.innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="trend-chart-svg" preserveAspectRatio="none">
+      ${gridLines}
+      ${n>1 ? `<path d="${pathD}" fill="none" stroke="var(--vermillion)" stroke-width="2"/>` : ''}
+      ${dots}
+      ${xLabels}
+    </svg>`;
+  }
+
+  function renderTrend(){
+    renderTrendDateOptions();
+    $('#trend-date-field').style.display = trendPeriod === 'single' ? '' : 'none';
+
+    const body = $('#trend-body');
+    const periodSessions = sessionsForPeriod();
+
+    if(periodSessions.length === 0){
+      $('#trend-chart-wrap').innerHTML = '';
+      body.innerHTML = `<div class="empty-state">この期間の記録がありません。「記録する」タブから追加してください。</div>`;
+      return;
+    }
+
+    const rows = dailyRates(periodSessions);
+    renderTrendChart(rows);
+
+    const allMarks = periodSessions.flatMap(s => (s.sets||[]).flat());
+    const hits = allMarks.filter(a => a.hit).length;
+    const total = allMarks.length;
+    const pct = total>0 ? Math.round((hits/total)*100) : 0;
+    const marksSvg = periodSessions.map(s => (s.sets||[]).map(set => set.map((a, ai) => markMarkup(a.x*240, a.y*240, a.hit, ai+1)).join('')).join('')).join('');
+
+    const misses = allMarks.filter(a => !a.hit);
+    const dirCounts = { up:0, down:0, left:0, right:0 };
+    misses.forEach(m => { dirCounts[missDirection(m.x*240, m.y*240)]++; });
+    const maxDirCount = Math.max(...Object.values(dirCounts));
+
+    const dirBars = Object.keys(dirCounts).map(dir => {
+      const c = dirCounts[dir];
+      const w = misses.length > 0 ? Math.round((c/misses.length)*100) : 0;
+      return `<div class="dir-bar-row">
+        <div class="dir-label">${DIR_LABELS[dir]}</div>
+        <div class="dir-bar-track"><div class="dir-bar-fill" style="width:${w}%"></div></div>
+        <div class="dir-count">${c}</div>
+      </div>`;
+    }).join('');
+
+    let suggestionHtml;
+    if(misses.length === 0){
+      suggestionHtml = `<div class="suggestion-box"><div class="suggestion-title">外れ矢なし</div>この期間は外れた矢がありませんでした。良い調子です。</div>`;
+    }else if(misses.length < 2 || maxDirCount === 0 || maxDirCount < misses.length * 0.4){
+      suggestionHtml = `<div class="suggestion-box"><div class="suggestion-title">傾向はまだ明確ではありません</div>外れ矢の方向にはっきりとした偏りが見られませんでした。記録を重ねると傾向が見えてきます。</div>`;
+    }else{
+      const topDir = Object.keys(dirCounts).reduce((a,b)=> dirCounts[a]>=dirCounts[b] ? a : b);
+      const causesHtml = DIR_CAUSES[topDir].map(c =>
+        `<li><b>${escapeHtml(c.title)}</b> — ${escapeHtml(c.detail)}</li>`
+      ).join('');
+
+      const otherDirs = Object.keys(dirCounts)
+        .filter(d => d !== topDir && dirCounts[d] > 0)
+        .sort((a,b) => dirCounts[b] - dirCounts[a]);
+      const othersHtml = otherDirs.length ? `
+        <div class="suggestion-sub-title">その他に見られた傾向</div>
+        <ul class="suggestion-list-mini">${otherDirs.map(d =>
+          `<li><b>${DIR_LABELS[d]}(${dirCounts[d]}本)</b> — ${escapeHtml(DIR_SHORT[d])}</li>`
+        ).join('')}</ul>` : '';
+
+      suggestionHtml = `<div class="suggestion-box">
+        <div class="suggestion-title">改善点の候補: ${DIR_LABELS[topDir]}への外れ(${dirCounts[topDir]}本 / 外れ${misses.length}本中)</div>
+        <ul class="suggestion-list">${causesHtml}</ul>
+        ${othersHtml}
+        <div class="suggestion-note">※ これらは一般的によく言われる傾向であり、実際の原因は人によって異なります。複数の原因が重なっていることもあります。気になる場合は指導者に見てもらうのがおすすめです。</div>
+      </div>`;
+    }
+
+    const rangeLabel = rows.length === 1 ? rows[0].date : `${rows[0].date} 〜 ${rows[rows.length-1].date}`;
+
+    body.innerHTML = `
+      <div class="trend-summary">
+        <div class="trend-mato-wrap"><svg viewBox="0 0 240 240">${matoMarkup()}${marksSvg}</svg></div>
+        <div class="trend-stats">
+          <div class="trend-rate">${pct}<span>%</span></div>
+          <div class="trend-frac">${hits} / ${total}本中り　外れ ${misses.length}本</div>
+          <div class="trend-frac">${escapeHtml(rangeLabel)}・${periodSessions.length}回の練習</div>
+        </div>
+      </div>
+      <div class="dir-bars">${dirBars}</div>
+      ${suggestionHtml}
+    `;
+  }
+
+  function setupTrendEvents(){
+    $('#trend-period').addEventListener('change', (e)=>{
+      trendPeriod = e.target.value;
+      renderTrend();
+    });
+    $('#trend-date').addEventListener('change', (e)=>{
+      trendDate = e.target.value;
+      renderTrend();
+    });
+  }
+
+
+  function setupTeamNameEvents(){
+    const input = $('#team-name-input');
+    input.value = data.teamName || '';
+    let t;
+    input.addEventListener('input', ()=>{
+      clearTimeout(t);
+      t = setTimeout(async ()=>{
+        data.teamName = input.value.trim();
+        await saveData();
+      }, 500);
+    });
+  }
+
+  function setupTabEvents(){
+    $$('.tab-btn').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        activeTab = btn.dataset.tab;
+        renderTabs();
+      });
+    });
+  }
+
+  async function init(){
+    $('#input-date').value = todayStr();
+    $('#hero-mato').innerHTML = matoMarkup();
+    await loadData();
+    setupTeamNameEvents();
+    setupRecordEvents();
+    setupTabEvents();
+    setupTrendEvents();
+    renderSets();
+    renderHero();
+    renderTabs();
+  }
+
+  init();
+})();
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
