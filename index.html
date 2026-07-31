@@ -219,7 +219,7 @@
     align-items:center;
     flex-wrap:wrap;
   }
-  .mato-click-wrap{ flex:0 0 auto; width:120px; height:120px; }
+  .mato-click-wrap{ flex:0 0 auto; width:160px; height:160px; }
   .mato-svg{ width:100%; height:100%; cursor:crosshair; touch-action:manipulation; }
   .mato-hint{
     flex:1;
@@ -421,7 +421,7 @@
 
   <div class="hero">
     <div class="gauge-wrap">
-      <svg id="hero-mato" viewBox="0 0 240 240"></svg>
+      <svg id="hero-mato" viewBox="0 0 320 320"></svg>
     </div>
     <div class="hero-stats">
       <div class="hero-rate" id="hero-rate">0<span>%</span></div>
@@ -495,6 +495,8 @@
 <script>
 (function(){
   const STORAGE_KEY = 'kyudo-data';
+  const MATO_SIZE = 320;
+  const MATO_CENTER = MATO_SIZE / 2;
   let data = { teamName:'', sessions:[] };
   let draftSets = [];
   let activeTab = 'record';
@@ -565,12 +567,12 @@
     const ink = '#20242c';
     const paper = '#f3ecd9';
     return `
-      <circle cx="120" cy="120" r="100" fill="${ink}"/>
-      <circle cx="120" cy="120" r="81.7" fill="${paper}"/>
-      <circle cx="120" cy="120" r="65" fill="${ink}"/>
-      <circle cx="120" cy="120" r="56.7" fill="${paper}"/>
-      <circle cx="120" cy="120" r="40" fill="${ink}"/>
-      <circle cx="120" cy="120" r="20" fill="${paper}"/>
+      <circle cx="160" cy="160" r="100" fill="${ink}"/>
+      <circle cx="160" cy="160" r="81.7" fill="${paper}"/>
+      <circle cx="160" cy="160" r="65" fill="${ink}"/>
+      <circle cx="160" cy="160" r="56.7" fill="${paper}"/>
+      <circle cx="160" cy="160" r="40" fill="${ink}"/>
+      <circle cx="160" cy="160" r="20" fill="${paper}"/>
     `;
   }
 
@@ -626,7 +628,7 @@
         </div>
         <div class="set-body">
           <div class="mato-click-wrap">
-            <svg class="mato-svg" data-set="${si}" viewBox="0 0 240 240">${matoMarkup()}${marksSvg}</svg>
+            <svg class="mato-svg" data-set="${si}" viewBox="0 0 320 320">${matoMarkup()}${marksSvg}</svg>
           </div>
           <div class="mato-hint">${done ? 'すべての矢を記録しました。' : '的をタップして矢の位置を記録してください。'}</div>
         </div>
@@ -656,9 +658,9 @@
         const ds = draftSets[si];
         if(!ds || ds.marks.length >= ds.arrows) return;
         const rect = svg.getBoundingClientRect();
-        const x = Math.max(0, Math.min(240, (e.clientX - rect.left) / rect.width * 240));
-        const y = Math.max(0, Math.min(240, (e.clientY - rect.top) / rect.height * 240));
-        const hit = Math.hypot(x-120, y-120) <= 100;
+        const x = Math.max(0, Math.min(MATO_SIZE, (e.clientX - rect.left) / rect.width * MATO_SIZE));
+        const y = Math.max(0, Math.min(MATO_SIZE, (e.clientY - rect.top) / rect.height * MATO_SIZE));
+        const hit = Math.hypot(x-MATO_CENTER, y-MATO_CENTER) <= 100;
         ds.marks.push({x, y, hit});
         renderSets();
         return;
@@ -688,8 +690,8 @@
         id: Date.now() + '-' + Math.random().toString(36).slice(2,7),
         date,
         sets: draftSets.map(ds => ds.marks.map(m => ({
-          x: +(m.x/240).toFixed(4),
-          y: +(m.y/240).toFixed(4),
+          x: +(m.x/MATO_SIZE).toFixed(4),
+          y: +(m.y/MATO_SIZE).toFixed(4),
           hit: m.hit
         })))
       };
@@ -720,14 +722,14 @@
     list.innerHTML = sessions.map(s => {
       const t = sessionTotals(s);
       const pct = t.total>0 ? Math.round((t.hits/t.total)*100) : 0;
-      const allMarksSvg = (s.sets||[]).map(set => set.map((a, ai) => markMarkup(a.x*240, a.y*240, a.hit, ai+1)).join('')).join('');
+      const allMarksSvg = (s.sets||[]).map(set => set.map((a, ai) => markMarkup(a.x*MATO_SIZE, a.y*MATO_SIZE, a.hit, ai+1)).join('')).join('');
       const setsHtml = (s.sets||[]).map((set, i) => {
         const chips = set.map(a => `<span class="mini-chip ${a.hit?'hit':'miss'}">${a.hit?'○':'✕'}</span>`).join('');
         return `<div class="hi-set-line"><span class="set-label-mini">立${i+1}</span>${chips}<button type="button" class="hi-set-delete" data-session-id="${escapeHtml(s.id)}" data-set-index="${i}" aria-label="立${i+1}を削除">削除</button></div>`;
       }).join('');
       return `<div class="history-item">
         <div class="hi-mato-wrap">
-          <svg class="mato-svg-static" viewBox="0 0 240 240">${matoMarkup()}${allMarksSvg}</svg>
+          <svg class="mato-svg-static" viewBox="0 0 320 320">${matoMarkup()}${allMarksSvg}</svg>
         </div>
         <div class="hi-body">
           <div class="hi-top-row">
@@ -754,7 +756,7 @@
   }
 
   function missDirection(x, y){
-    const dx = x - 120, dy = y - 120;
+    const dx = x - MATO_CENTER, dy = y - MATO_CENTER;
     if(Math.abs(dx) >= Math.abs(dy)){
       return dx >= 0 ? 'right' : 'left';
     }
@@ -903,11 +905,11 @@
     const hits = allMarks.filter(a => a.hit).length;
     const total = allMarks.length;
     const pct = total>0 ? Math.round((hits/total)*100) : 0;
-    const marksSvg = periodSessions.map(s => (s.sets||[]).map(set => set.map((a, ai) => markMarkup(a.x*240, a.y*240, a.hit, ai+1)).join('')).join('')).join('');
+    const marksSvg = periodSessions.map(s => (s.sets||[]).map(set => set.map((a, ai) => markMarkup(a.x*MATO_SIZE, a.y*MATO_SIZE, a.hit, ai+1)).join('')).join('')).join('');
 
     const misses = allMarks.filter(a => !a.hit);
     const dirCounts = { up:0, down:0, left:0, right:0 };
-    misses.forEach(m => { dirCounts[missDirection(m.x*240, m.y*240)]++; });
+    misses.forEach(m => { dirCounts[missDirection(m.x*MATO_SIZE, m.y*MATO_SIZE)]++; });
     const maxDirCount = Math.max(...Object.values(dirCounts));
 
     const dirBars = Object.keys(dirCounts).map(dir => {
@@ -952,7 +954,7 @@
 
     body.innerHTML = `
       <div class="trend-summary">
-        <div class="trend-mato-wrap"><svg viewBox="0 0 240 240">${matoMarkup()}${marksSvg}</svg></div>
+        <div class="trend-mato-wrap"><svg viewBox="0 0 320 320">${matoMarkup()}${marksSvg}</svg></div>
         <div class="trend-stats">
           <div class="trend-rate">${pct}<span>%</span></div>
           <div class="trend-frac">${hits} / ${total}本中り　外れ ${misses.length}本</div>
