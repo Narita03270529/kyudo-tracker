@@ -315,6 +315,18 @@
   .mini-chip{ display:inline-flex; align-items:center; justify-content:center; width:16px; height:16px; border-radius:4px; font-size:10px; font-weight:700; font-family:'Shippori Mincho', serif; margin-right:2px; }
   .mini-chip.hit{ color:var(--vermillion); border:1.2px solid var(--vermillion); }
   .mini-chip.miss{ color:var(--washi-dim); border:1.2px solid var(--washi-dim); }
+  .hi-set-delete{
+    margin-left:auto;
+    font-size:10px;
+    padding:2px 8px;
+    border-radius:5px;
+    border:1px solid var(--line);
+    background:transparent;
+    color:var(--washi-dim);
+    cursor:pointer;
+    font-family:'Zen Kaku Gothic New', sans-serif;
+  }
+  .hi-set-delete:hover{ color:var(--vermillion); border-color:var(--vermillion); }
   .hi-right{ text-align:right; flex:0 0 auto; }
   .hi-rate{ font-family:'Shippori Mincho', serif; font-size:20px; font-weight:700; }
   .hi-frac{ font-size:11px; color:var(--washi-dim); }
@@ -711,7 +723,7 @@
       const allMarksSvg = (s.sets||[]).map(set => set.map((a, ai) => markMarkup(a.x*240, a.y*240, a.hit, ai+1)).join('')).join('');
       const setsHtml = (s.sets||[]).map((set, i) => {
         const chips = set.map(a => `<span class="mini-chip ${a.hit?'hit':'miss'}">${a.hit?'○':'✕'}</span>`).join('');
-        return `<div class="hi-set-line"><span class="set-label-mini">立${i+1}</span>${chips}</div>`;
+        return `<div class="hi-set-line"><span class="set-label-mini">立${i+1}</span>${chips}<button type="button" class="hi-set-delete" data-session-id="${escapeHtml(s.id)}" data-set-index="${i}" aria-label="立${i+1}を削除">削除</button></div>`;
       }).join('');
       return `<div class="history-item">
         <div class="hi-mato-wrap">
@@ -964,6 +976,25 @@
   }
 
 
+  function setupHistoryEvents(){
+    $('#history-list').addEventListener('click', async (e)=>{
+      const btn = e.target.closest('.hi-set-delete');
+      if(!btn) return;
+      const sessionId = btn.dataset.sessionId;
+      const setIndex = parseInt(btn.dataset.setIndex, 10);
+      const session = data.sessions.find(s => s.id === sessionId);
+      if(!session || !session.sets || !session.sets[setIndex]) return;
+      if(!confirm(`立${setIndex+1}の記録を削除しますか?この操作は取り消せません。`)) return;
+      session.sets.splice(setIndex, 1);
+      if(session.sets.length === 0){
+        data.sessions = data.sessions.filter(s => s.id !== sessionId);
+      }
+      await saveData();
+      renderHistory();
+      renderHero();
+    });
+  }
+
   function setupTeamNameEvents(){
     const input = $('#team-name-input');
     input.value = data.teamName || '';
@@ -994,6 +1025,7 @@
     setupRecordEvents();
     setupTabEvents();
     setupTrendEvents();
+    setupHistoryEvents();
     renderSets();
     renderHero();
     renderTabs();
